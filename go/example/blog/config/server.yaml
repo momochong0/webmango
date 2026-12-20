@@ -1,0 +1,11 @@
+# HTTP 服务配置（对应 webman config/server.php）
+listen: http://0.0.0.0:8787
+# worker 进程数；Unix 下通过 SO_REUSEPORT 多进程共享端口，Windows 下退化为单进程多 Accept 循环
+count: 4
+reuse_port: true
+graceful_timeout: 10
+watch: false
+watch_interval_ms: 500
+read_header_timeout: 5
+idle_timeout: 120
+body_limit: 8388608

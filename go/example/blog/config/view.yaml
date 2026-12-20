@@ -1,0 +1,4 @@
+# 视图配置
+dir: app/view
+ext: .html
+cache: false

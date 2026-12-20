@@ -1,0 +1,6 @@
+# 中间件配置（对应 webman config/middleware.php）
+# global 中的别名按顺序作为全局中间件（洋葱模型：列表靠前的最先进入、最后返回）
+global:
+  - cors
+  - access_log
+  - static

@@ -1,0 +1,11 @@
+# 日志配置（对应 webman config/log.php）
+level: info
+dir: runtime/logs
+file: app
+console: true
+# 访问日志跳过前缀：静态资源与压测热路径不写日志，避免磁盘 IO 影响基准对比
+skip_prefixes:
+  - /static
+  - /api/ping
+  - /api/hello
+  - /api/articles

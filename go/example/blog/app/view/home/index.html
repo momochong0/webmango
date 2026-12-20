@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <h1>{{.Title}}</h1>
+    <p>这是 wmcms（webman 风格的 Go 常驻内存多进程框架）示例应用：路由、中间件、控制器、DI 容器、Session、视图、静态文件、WebSocket、插件与自定义进程。</p>
+    <h2>最新文章</h2>
+    <ul>
+      {{range .Articles}}
+      <li><strong>#{{.ID}}</strong> {{.Title}} <span class="meta">by {{.Author}}</span></li>
+      {{else}}
+      <li>暂无文章</li>
+      {{end}}
+    </ul>
+    <h2>常用接口</h2>
+    <ul>
+      <li><code>GET /api/ping</code> — 健康检查（返回 worker 信息）</li>
+      <li><code>GET /api/hello/{name}</code> — 路径参数</li>
+      <li><code>GET /api/articles?page=1&amp;size=10</code> — 文章列表</li>
+      <li><code>POST /api/articles</code> — 创建文章（Header: <code>Authorization: Bearer demo-token</code>）</li>
+      <li><code>POST /api/login</code> — 会话登录（admin / admin123）</li>
+      <li><code>GET /api/me</code> — 当前用户（受 auth 中间件保护）</li>
+      <li><code>GET /ws</code> — WebSocket 回显</li>
+      <li><code>GET /static/style.css</code> — 静态文件</li>
+    </ul>
+    <footer>&copy; {{.Year}} wmcms</footer>
+  </main>
+</body>
+</html>

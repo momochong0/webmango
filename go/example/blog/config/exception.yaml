@@ -1,0 +1,4 @@
+# 异常响应配置
+json_prefixes:
+  - /api
+title: 服务异常

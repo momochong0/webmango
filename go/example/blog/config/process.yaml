@@ -1,0 +1,16 @@
+# 自定义进程配置（对应 webman config/process.php）
+# 文件内容直接是「进程名 -> 进程定义」的映射（LoadConfig 已把整份文件挂到 process 命名空间下）。
+# 定时心跳进程：每 5 秒写一次 runtime/heartbeat.txt；reloadable: false 表示平滑重载时保持运行
+heartbeat:
+  handler: heartbeat
+  count: 1
+  reloadable: false
+  enable: true
+  interval: 5
+# 独立 TCP 回显服务：监听 9101，收到一行文本后回显并关闭连接
+echo:
+  handler: echo
+  count: 1
+  listen: tcp://127.0.0.1:9101
+  reloadable: true
+  enable: true

@@ -1,0 +1,12 @@
+rust_clean_release_seconds=14.43 exit=0
+rust_exe_bytes=1461248
+rust_lock_packages=53
+rust_src_lines=190
+rust_incremental_release_seconds=1.94 exit=0
+go_direct_deps=2
+go_modules=4
+go_webman_src_lines=5386
+go_test_lines=2721
+go_blog_example_lines=760
+go_blog_exe_bytes=15943680
+go_rust_sizes_note=see lines above

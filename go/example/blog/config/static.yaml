@@ -1,0 +1,6 @@
+# 静态文件配置（对应 webman config/static.php）
+enable: true
+prefix: /static
+dir: public/static
+max_age: 3600
+not_exists: ignore

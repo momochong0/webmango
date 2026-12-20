@@ -1,0 +1,23 @@
+host: Windows 11 / i5-13490F (10C16T) / 16GB, loopback 127.0.0.1, bench c=100 d=8s warmup=2s
+go http worker rss_mb=24.4  rust rss_mb=7.5
+=== Go 127.0.0.1:8787 ===
+url=http://127.0.0.1:8787/api/ping method=GET c=100 d=8s elapsed=8.002s
+requests=193543 ok=193543 non2xx=0 errors=0 rps=24186
+latency_ms avg=4.115 p50=1.999 p90=10.871 p95=15.511 p99=25.684 max=75.514
+url=http://127.0.0.1:8787/api/hello/world method=GET c=100 d=8s elapsed=8.004s
+requests=406225 ok=406225 non2xx=0 errors=0 rps=50756
+latency_ms avg=1.960 p50=1.001 p90=5.000 p95=6.836 p99=10.000 max=31.000
+url=http://127.0.0.1:8787/api/articles?page=1&size=10 method=GET c=100 d=8s elapsed=8.001s
+requests=173477 ok=173477 non2xx=0 errors=0 rps=21681
+latency_ms avg=4.595 p50=2.002 p90=12.210 p95=16.448 p99=24.613 max=56.822
+=== Rust 127.0.0.1:8788 ===
+url=http://127.0.0.1:8788/api/ping method=GET c=100 d=8s elapsed=8.004s
+requests=525162 ok=525162 non2xx=0 errors=0 rps=65613
+latency_ms avg=1.513 p50=1.000 p90=3.588 p95=5.001 p99=8.332 max=37.857
+url=http://127.0.0.1:8788/api/hello/world method=GET c=100 d=8s elapsed=8s
+requests=535622 ok=535622 non2xx=0 errors=0 rps=66950
+latency_ms avg=1.481 p50=1.000 p90=3.003 p95=4.881 p99=10.701 max=36.229
+url=http://127.0.0.1:8788/api/articles?page=1&size=10 method=GET c=100 d=8s elapsed=8.001s
+requests=430594 ok=430594 non2xx=0 errors=0 rps=53816
+latency_ms avg=1.847 p50=1.002 p90=4.000 p95=5.038 p99=8.158 max=41.127
+after: go http worker rss_mb=25  rust rss_mb=7.4

@@ -1,0 +1,23 @@
+﻿=== wmcms (Go) 127.0.0.1:8787 ===
+url=http://127.0.0.1:8787/api/ping method=GET c=100 d=8s elapsed=8.02s
+requests=197150 ok=197150 non2xx=0 errors=0 rps=24584
+latency_ms avg=4.047 p50=1.999 p90=10.997 p95=15.882 p99=25.786 max=73.194
+url=http://127.0.0.1:8787/api/hello/world method=GET c=100 d=8s elapsed=8.001s
+requests=167211 ok=167211 non2xx=0 errors=0 rps=20899
+latency_ms avg=4.754 p50=2.001 p90=13.493 p95=17.000 p99=25.331 max=51.355
+url=http://127.0.0.1:8787/api/articles?page=1&size=10 method=GET c=100 d=8s elapsed=8.011s
+requests=86513 ok=86513 non2xx=0 errors=0 rps=10799
+latency_ms avg=9.226 p50=4.942 p90=23.661 p95=30.474 p99=42.627 max=95.654
+go_http_worker_pid=10192 rss_mb=28.2
+rust_pid=16352 rss_mb=7.5
+=== wmcms-rust (Rust/axum) 127.0.0.1:8788 ===
+url=http://127.0.0.1:8788/api/ping method=GET c=100 d=8s elapsed=8.001s
+requests=658767 ok=658767 non2xx=0 errors=0 rps=82339
+latency_ms avg=1.209 p50=1.000 p90=2.966 p95=3.574 p99=5.515 max=34.245
+url=http://127.0.0.1:8788/api/hello/world method=GET c=100 d=8s elapsed=8.003s
+requests=476272 ok=476272 non2xx=0 errors=0 rps=59513
+latency_ms avg=1.669 p50=1.000 p90=3.522 p95=4.995 p99=9.530 max=154.269
+url=http://127.0.0.1:8788/api/articles?page=1&size=10 method=GET c=100 d=8s elapsed=8.001s
+requests=416135 ok=416135 non2xx=0 errors=0 rps=52011
+latency_ms avg=1.912 p50=1.150 p90=4.002 p95=5.322 p99=8.597 max=50.370
+after_go_http_worker_rss_mb=28.2 after_rust_rss_mb=7.5
