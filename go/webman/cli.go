@@ -16,7 +16,7 @@ import (
 )
 
 // FrameworkVersion 是框架版本号。
-const FrameworkVersion = "0.1.0"
+const FrameworkVersion = "0.2.0"
 
 // Main 是应用入口：解析命令行并执行（start/stop/restart/reload/status/route:list/make:controller ...）。
 func Main(opts Options) {

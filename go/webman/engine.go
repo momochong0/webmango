@@ -248,6 +248,29 @@ func buildApp(opts Options, cfg *Config, basePath string) (*App, *Runtime, error
 	return app, rt, nil
 }
 
+// BuildApp 在进程内构建完整应用（读取配置、中间件、视图、Session、插件与路由），
+// 但不启动 worker。适用于测试、CLI 命令与嵌入式使用；返回的 App 可直接作为 http.Handler。
+func BuildApp(opts Options) (*App, *Runtime, error) {
+	base := resolveBase(opts.BasePath)
+	opts.BasePath = base
+	if opts.Name == "" {
+		opts.Name = "webmango-app"
+	}
+	if opts.Version == "" {
+		opts.Version = FrameworkVersion
+	}
+	cfgDir := filepath.Join(base, "config")
+	if v := os.Getenv("WEBMANGO_CONFIG_DIR"); v != "" {
+		cfgDir = absPath(base, v)
+	}
+	cfg, err := LoadConfig(cfgDir)
+	if err != nil {
+		return nil, nil, err
+	}
+	SetConfig(cfg)
+	return buildApp(opts, cfg, base)
+}
+
 func containsString(list []string, s string) bool {
 	for _, v := range list {
 		if v == s {
