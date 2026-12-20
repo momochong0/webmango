@@ -37,8 +37,8 @@ func TestBuildAppInProcess(t *testing.T) {
 	if got := Cfg().String("app.name", ""); got != "test" {
 		t.Fatalf("全局配置未加载: %q", got)
 	}
-	if v, ok := app.Container().Get("demo"); !ok || v != "ok" {
-		t.Fatalf("Setup 未执行: %v %v", v, ok)
+	if v, err := app.Container().Get("demo"); err != nil || v != "ok" {
+		t.Fatalf("Setup 未执行: %v %v", v, err)
 	}
 	rec := doRequest(app, "GET", "/hello/world", nil, nil)
 	if rec.Code != 200 || !strings.Contains(rec.Body.String(), "<h1>hello world</h1>") {
