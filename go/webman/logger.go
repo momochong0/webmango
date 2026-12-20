@@ -88,7 +88,7 @@ func NewLogger(cfg LogConfig, basePath string) *Logger {
 		dir = filepath.Join(basePath, dir)
 	}
 	if file == "" {
-		file = "wmcms"
+		file = "webmango"
 	}
 	return &Logger{core: &logCore{level: level, console: cfg.Console, dir: dir, file: file, prefix: cfg.Prefix}}
 }

@@ -1,9 +1,9 @@
 # Session 配置（对应 webman config/session.php）
 driver: file
 path: runtime/session
-cookie: wmcms_session
+cookie: webmango_session
 lifetime: 3600
 http_only: true
 same_site: lax
 # 非空时对 Session ID 做 HMAC-SHA256 签名，篡改的 Cookie 会被直接丢弃；支持 ${ENV:default} 展开
-secret: ${SESSION_SECRET:wmcms-demo-secret}
+secret: ${SESSION_SECRET:webmango-demo-secret}

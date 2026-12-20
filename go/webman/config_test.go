@@ -8,16 +8,16 @@ import (
 )
 
 func TestExpandEnv(t *testing.T) {
-	t.Setenv("WMCMS_TEST_ENV", "from-env")
+	t.Setenv("WEBMANGO_TEST_ENV", "from-env")
 	cases := []struct{ in, want string }{
-		{"${WMCMS_TEST_ENV}", "from-env"},
-		{"prefix-${WMCMS_TEST_ENV}-suffix", "prefix-from-env-suffix"},
-		{"${WMCMS_TEST_MISSING:fallback}", "fallback"},
-		{"${WMCMS_TEST_ENV:fallback}", "from-env"},
-		{"${WMCMS_TEST_MISSING:}", ""},
-		{"${WMCMS_TEST_MISSING}", ""},
+		{"${WEBMANGO_TEST_ENV}", "from-env"},
+		{"prefix-${WEBMANGO_TEST_ENV}-suffix", "prefix-from-env-suffix"},
+		{"${WEBMANGO_TEST_MISSING:fallback}", "fallback"},
+		{"${WEBMANGO_TEST_ENV:fallback}", "from-env"},
+		{"${WEBMANGO_TEST_MISSING:}", ""},
+		{"${WEBMANGO_TEST_MISSING}", ""},
 		{"no placeholders", "no placeholders"},
-		{"$WMCMS_TEST_ENV", "$WMCMS_TEST_ENV"},
+		{"$WEBMANGO_TEST_ENV", "$WEBMANGO_TEST_ENV"},
 	}
 	for _, tc := range cases {
 		if got := expandEnv(tc.in); got != tc.want {
@@ -27,7 +27,7 @@ func TestExpandEnv(t *testing.T) {
 }
 
 func TestConfigLoadAndGetters(t *testing.T) {
-	t.Setenv("WMCMS_TEST_DSN", "mysql://env")
+	t.Setenv("WEBMANGO_TEST_DSN", "mysql://env")
 	dir := t.TempDir()
 	writeTestFile(t, filepath.Join(dir, "server.yaml"), `
 listen: http://127.0.0.1:9000
@@ -39,8 +39,8 @@ str_int: "42"
 timeout: 15
 short: 250ms
 tags: [a, b, "3"]
-dsn: ${WMCMS_TEST_DSN}
-empty_env: "${WMCMS_TEST_NOPE:}"
+dsn: ${WEBMANGO_TEST_DSN}
+empty_env: "${WEBMANGO_TEST_NOPE:}"
 nested:
   a:
     b: deep

@@ -25,7 +25,7 @@
 
 ## 1. 对比对象与实现范围
 
-### 1.1 Go 实现：`go/`（module `wmcms`）
+### 1.1 Go 实现：`go/`（module `webmango`）
 
 - 版本：go1.27.2，`go.mod` 声明 `go 1.27`；直接依赖 `gopkg.in/yaml.v3 v3.0.1`、`golang.org/x/sys v0.13.0`（用于 Unix `SO_REUSEPORT`），`go list -m all` 共 4 个模块（含 `gopkg.in/check.v1` 间接测试依赖）。
 - 框架内核 `webman/`：5,386 行（非测试）。
@@ -34,7 +34,7 @@
 - 测试：2,721 行，覆盖 router/app/config/container/bind/errors/logger/view/session/websocket/event 等，`go test ./... -count=1` 全部通过，`go vet ./...` 通过，`gofmt` 干净。
 - **平台注意**：Windows 不支持 `SO_REUSEPORT`，`listen_windows.go` 退化为单个 HTTP worker 进程 + N 个 Accept 循环（`status` 中只显示 `http 0`）；Linux/Unix 使用 `listen_unix.go` 的 `SO_REUSEPORT` 启动 `server.count` 个 HTTP worker 进程并支持零停机 reload（代码通过 `GOOS=linux go vet`，但本次未在 Linux 上实测吞吐）。
 
-### 1.2 Rust 实现：`rust/`（`wmcms-rust`）
+### 1.2 Rust 实现：`rust/`（`webmango-rust`）
 
 - 工具链：cargo/rustc 1.100.0；`axum 0.8.9`、`tokio 1.54.2`、`serde 1.0.230`、`serde_json 1.0.157`；`Cargo.lock` 共 **53** 个包。
 - 代码：`src/main.rs` **190 行**（`wc`/PowerShell 统计口径见 `build_metrics.txt`）。
@@ -44,7 +44,7 @@
   - `GET /api/articles?page=&size=`：内存 `RwLock<Vec<Article>>`，最新在前，25 篇种子数据。
   - `GET /api/articles/{id}`：404 返回 JSON 错误。
   - `POST /api/articles`：serde 反序列化、`title` 校验、201 Created。
-  - 全局 CORS 响应头（`access-control-allow-origin: *`、`vary: Origin`）、JSON 404 fallback、Ctrl-C 优雅退出、`WMCMS_RUST_LISTEN` 环境变量（默认 `127.0.0.1:8788`）。
+  - 全局 CORS 响应头（`access-control-allow-origin: *`、`vary: Origin`）、JSON 404 fallback、Ctrl-C 优雅退出、`WEBMANGO_RUST_LISTEN` 环境变量（默认 `127.0.0.1:8788`）。
 - **刻意未实现**（Go 版均有）：主从多进程、插件、DI、事件、Session、视图、静态文件、WebSocket、自定义进程、重载/热更新、CLI、访问日志等。这正是语言/生态开发成本差异的一部分。
 
 ### 1.3 基准口径与公平性说明
@@ -136,7 +136,7 @@ RSS 采样（每轮前后）：Go HTTP worker 25.0–26.2 MB；Rust 6.8–7.2 MB
 
 原始数据见 `build_metrics.txt`，并补充了同一会话中的重复测量。
 
-| 指标 | Go（wmcms + example/blog） | Rust（wmcms-rust 对照） | 备注 |
+| 指标 | Go（webmango + example/blog） | Rust（webmango-rust 对照） | 备注 |
 | --- | --- | --- | --- |
 | 干净构建（清缓存，release） | **8.83 s**、**12.94 s**（两次） | **14.43 s**、**23.36 s**（两次） | Go：`go clean -cache` 后 `go build -o blog.exe .`；Rust：`cargo clean` 后 `cargo build --release --offline`；受机器后台负载影响 |
 | 增量构建 | **0.14 s** | **1.94 s**、**2.89 s** | Go 重复 `go build`；Rust 触碰 `src/main.rs` 后重建 crate |
@@ -176,7 +176,7 @@ RSS 采样（每轮前后）：Go HTTP worker 25.0–26.2 MB；Rust 6.8–7.2 MB
 
 ## 5. webman 核心特性在两种语言中的实现难度
 
-| webman 特性 | Go 实现情况（wmcms） | Rust 实现难度评估 |
+| webman 特性 | Go 实现情况（webmango） | Rust 实现难度评估 |
 | --- | --- | --- |
 | 最小内核 + 常驻内存 | 完成：`App`/`Router`/`Context`/`Container` 均小文件拆分 | 可行，但 async trait/对象与状态共享设计复杂 |
 | 多 worker 进程 + supervisor | 完成：master/worker/控制面/心跳/自愈/reload | 需自行搭建进程管理和信号处理；tokio 多线程只是单进程线程池，多进程仍需 supervisor |
@@ -224,11 +224,11 @@ RSS 采样（每轮前后）：Go HTTP worker 25.0–26.2 MB；Rust 6.8–7.2 MB
 - 构建与规模数据：`build_metrics.txt`（另有重复测量值见本文第 3 节）。
 - Go 压测客户端：`go/tools/bench/main.go`。
 
-复现命令：
+复现命令（以检出目录 `D:\work\webmango` 为例，按实际路径调整）：
 
 ```powershell
 # Go 测试与构建
-cd D:\work\wmcms\go
+cd D:\work\webmango\go
 go test ./... -count=1
 go vet ./...
 go build ./...
@@ -240,12 +240,12 @@ go build -o blog.exe .
 .\blog.exe status
 
 # Rust 对照（端口 8788；需要本地 cargo 缓存，或去掉 --offline）
-cd D:\work\wmcms\rust
+cd D:\work\webmango\rust
 cargo build --release --offline
-Start-Process .\target\release\wmcms-rust.exe
+Start-Process .\target\release\webmango-rust.exe
 
 # 压测客户端
-cd D:\work\wmcms\go
+cd D:\work\webmango\go
 go build -o tools\bench\bench.exe .\tools\bench
 $paths = @("/api/ping", "/api/hello/world", "/api/articles?page=1&size=10")
 foreach ($p in $paths) {
@@ -254,9 +254,9 @@ foreach ($p in $paths) {
 }
 
 # 清理
-cd D:\work\wmcms\go\example\blog
+cd D:\work\webmango\go\example\blog
 .\blog.exe stop
-Get-Process wmcms-rust -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process webmango-rust -ErrorAction SilentlyContinue | Stop-Process -Force
 ```
 
 > 提示：压测请单任务串行运行并尽量减少后台负载；`bench` 客户端自身也消耗 CPU，条件允许时在第二台机器上用独立压测端复核更可靠。

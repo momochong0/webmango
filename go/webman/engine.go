@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"wmcms/event"
+	"webmango/event"
 )
 
 // serverConfig 对应 config/server.yaml。
@@ -53,26 +53,26 @@ func loadServerConfig(cfg *Config, basePath string) serverConfig {
 		RuntimeDir:        absPath(basePath, cfg.String("app.runtime_path", "runtime")),
 		ConfigDir:         filepath.Join(basePath, "config"),
 	}
-	if v := os.Getenv("WMCMS_LISTEN"); v != "" {
+	if v := os.Getenv("WEBMANGO_LISTEN"); v != "" {
 		sc.Listen = v
 	}
-	if v := os.Getenv("WMCMS_WORKERS"); v != "" {
+	if v := os.Getenv("WEBMANGO_WORKERS"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			sc.Count = n
 		}
 	}
-	if v := os.Getenv("WMCMS_RUNTIME_DIR"); v != "" {
+	if v := os.Getenv("WEBMANGO_RUNTIME_DIR"); v != "" {
 		sc.RuntimeDir = absPath(basePath, v)
 	}
-	if v := os.Getenv("WMCMS_CONFIG_DIR"); v != "" {
+	if v := os.Getenv("WEBMANGO_CONFIG_DIR"); v != "" {
 		sc.ConfigDir = absPath(basePath, v)
 	}
 	if sc.Count < 1 {
 		sc.Count = 1
 	}
 	sc.ReusePort = sc.ReusePort && reusePortSupported
-	sc.PIDFile = filepath.Join(sc.RuntimeDir, "wmcms.pid")
-	sc.CTLFile = filepath.Join(sc.RuntimeDir, "wmcms.ctl.json")
+	sc.PIDFile = filepath.Join(sc.RuntimeDir, "webmango.pid")
+	sc.CTLFile = filepath.Join(sc.RuntimeDir, "webmango.ctl.json")
 	return sc
 }
 
@@ -187,7 +187,7 @@ func buildApp(opts Options, cfg *Config, basePath string) (*App, *Runtime, error
 	app.view = NewView(vc, basePath)
 
 	// 会话
-	sc := SessionConfig{Driver: "file", Path: "runtime/session", Cookie: "wmcms_session", Lifetime: 86400, HttpOnly: true, SameSite: "lax"}
+	sc := SessionConfig{Driver: "file", Path: "runtime/session", Cookie: "webmango_session", Lifetime: 86400, HttpOnly: true, SameSite: "lax"}
 	if cfg.Has("session") {
 		_ = cfg.Unmarshal("session", &sc)
 	}

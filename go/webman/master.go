@@ -675,7 +675,7 @@ func (m *master) watchLoop() {
 func runMaster(opts Options, watchFlag *bool) error {
 	base := opts.BasePath
 	cfgDir := filepath.Join(base, "config")
-	if v := os.Getenv("WMCMS_CONFIG_DIR"); v != "" {
+	if v := os.Getenv("WEBMANGO_CONFIG_DIR"); v != "" {
 		cfgDir = absPath(base, v)
 	}
 	cfg, err := LoadConfig(cfgDir)

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"wmcms/webman"
+	"webmango/webman"
 )
 
 func init() {

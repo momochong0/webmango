@@ -16,7 +16,7 @@ func TestViewRenderEscapeFuncsAndErrors(t *testing.T) {
 	v := NewView(ViewConfig{}, dir)
 	out, err := v.Render("demo", map[string]any{
 		"Title": "<b>&</b>",
-		"Name":  "wmcms",
+		"Name":  "webmango",
 		"Tags":  []string{"a", "b"},
 		"When":  time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC),
 		"Raw":   "<span>raw</span>",
@@ -28,7 +28,7 @@ func TestViewRenderEscapeFuncsAndErrors(t *testing.T) {
 	if !strings.Contains(out, "<h1>&lt;b&gt;&amp;&lt;/b&gt;</h1>") {
 		t.Errorf("Title 未转义: %s", out)
 	}
-	if !strings.Contains(out, "Wmcms|wmcms|a,b|2026-01-02|<span>raw</span>") {
+	if !strings.Contains(out, "Webmango|webmango|a,b|2026-01-02|<span>raw</span>") {
 		t.Errorf("模板函数输出异常: %s", out)
 	}
 	if !strings.Contains(out, `[&#34;a&#34;,&#34;b&#34;]`) {
@@ -40,7 +40,7 @@ func TestViewRenderEscapeFuncsAndErrors(t *testing.T) {
 	}
 
 	// 显式扩展名与默认扩展名均可
-	data := map[string]any{"Title": "t", "Name": "wmcms", "Tags": []string{"a"}, "When": time.Now(), "Raw": "", "Bad": "x"}
+	data := map[string]any{"Title": "t", "Name": "webmango", "Tags": []string{"a"}, "When": time.Now(), "Raw": "", "Bad": "x"}
 	if out2, err := v.Render("demo.html", data); err != nil || !strings.Contains(out2, "<h1>t</h1>") {
 		t.Errorf("带扩展名渲染失败: %q %v", out2, err)
 	}

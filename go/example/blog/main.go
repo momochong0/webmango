@@ -1,4 +1,4 @@
-// wmcms 示例应用：一个覆盖框架主要特性的 mini 博客服务。
+// webmango 示例应用：一个覆盖框架主要特性的 mini 博客服务。
 //
 // 运行方式（在本目录下）：
 //
@@ -12,14 +12,14 @@
 package main
 
 import (
-	"wmcms/example/blog/app/middleware"
-	"wmcms/example/blog/app/service"
-	"wmcms/example/blog/route"
-	"wmcms/webman"
+	"webmango/example/blog/app/middleware"
+	"webmango/example/blog/app/service"
+	"webmango/example/blog/route"
+	"webmango/webman"
 
 	// 匿名导入：通过 init() 注册插件与自定义进程处理器（对应 webman 的 config/plugin 与 config/process）。
-	_ "wmcms/example/blog/app/process"
-	_ "wmcms/example/blog/plugin/demo"
+	_ "webmango/example/blog/app/process"
+	_ "webmango/example/blog/plugin/demo"
 )
 
 func setup(rt *webman.Runtime) error {
@@ -40,7 +40,7 @@ func setup(rt *webman.Runtime) error {
 
 func main() {
 	webman.Main(webman.Options{
-		Name:     "wmcms-blog",
+		Name:     "webmango-blog",
 		Version:  "1.0.0",
 		BasePath: ".",
 		Setup:    setup,

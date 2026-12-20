@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"time"
 
-	"wmcms/example/blog/app/service"
-	"wmcms/webman"
+	"webmango/example/blog/app/service"
+	"webmango/webman"
 )
 
 // SiteController 演示：视图渲染、JSON、路由参数、WebSocket、异常恢复。
@@ -30,7 +30,7 @@ func (s *SiteController) Home(c *webman.Context) error {
 		latest, _ = s.repo.List(1, 5)
 	}
 	return c.View("home/index", webman.M{
-		"Title":    "wmcms 博客示例",
+		"Title":    "webmango 博客示例",
 		"Year":     time.Now().Year(),
 		"Articles": latest,
 	})
@@ -99,7 +99,7 @@ func (s *SiteController) Ws(c *webman.Context) error {
 		return webman.BadRequest("WebSocket 升级失败: " + err.Error())
 	}
 	defer conn.Close()
-	conn.WriteJSON(webman.M{"type": "welcome", "pid": os.Getpid(), "message": "wmcms websocket echo"})
+	conn.WriteJSON(webman.M{"type": "welcome", "pid": os.Getpid(), "message": "webmango websocket echo"})
 	for {
 		op, data, err := conn.ReadMessage()
 		if err != nil {

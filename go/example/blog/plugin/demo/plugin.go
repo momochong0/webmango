@@ -5,7 +5,7 @@ package demo
 import (
 	"net/http"
 
-	"wmcms/webman"
+	"webmango/webman"
 )
 
 func init() {

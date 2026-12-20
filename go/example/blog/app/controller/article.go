@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"wmcms/example/blog/app/service"
-	"wmcms/webman"
+	"webmango/example/blog/app/service"
+	"webmango/webman"
 )
 
 // ArticleController 演示 JSON API：列表分页、详情、创建（Bind + 事件触发）、删除。

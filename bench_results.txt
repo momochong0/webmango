@@ -1,4 +1,4 @@
-﻿=== wmcms (Go) 127.0.0.1:8787 ===
+=== webmango (Go) 127.0.0.1:8787 ===
 url=http://127.0.0.1:8787/api/ping method=GET c=100 d=8s elapsed=8.02s
 requests=197150 ok=197150 non2xx=0 errors=0 rps=24584
 latency_ms avg=4.047 p50=1.999 p90=10.997 p95=15.882 p99=25.786 max=73.194
@@ -10,7 +10,7 @@ requests=86513 ok=86513 non2xx=0 errors=0 rps=10799
 latency_ms avg=9.226 p50=4.942 p90=23.661 p95=30.474 p99=42.627 max=95.654
 go_http_worker_pid=10192 rss_mb=28.2
 rust_pid=16352 rss_mb=7.5
-=== wmcms-rust (Rust/axum) 127.0.0.1:8788 ===
+=== webmango-rust (Rust/axum) 127.0.0.1:8788 ===
 url=http://127.0.0.1:8788/api/ping method=GET c=100 d=8s elapsed=8.001s
 requests=658767 ok=658767 non2xx=0 errors=0 rps=82339
 latency_ms avg=1.209 p50=1.000 p90=2.966 p95=3.574 p99=5.515 max=34.245

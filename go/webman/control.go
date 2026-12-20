@@ -15,19 +15,19 @@ import (
 
 // 进程间通信使用的环境变量。
 const (
-	envBaseDir       = "WMCMS_BASE_DIR"
-	envRole          = "WMCMS_ROLE"
-	envWorkerIndex   = "WMCMS_WORKER_INDEX"
-	envWorkerCount   = "WMCMS_WORKER_COUNT"
-	envWorkerGen     = "WMCMS_WORKER_GEN"
-	envMasterControl = "WMCMS_MASTER_CONTROL"
-	envControlToken  = "WMCMS_CONTROL_TOKEN"
-	envAcceptLoops   = "WMCMS_ACCEPT_LOOPS"
-	envDaemon        = "WMCMS_DAEMON"
-	headerToken      = "X-WMCMS-Token"
+	envBaseDir       = "WEBMANGO_BASE_DIR"
+	envRole          = "WEBMANGO_ROLE"
+	envWorkerIndex   = "WEBMANGO_WORKER_INDEX"
+	envWorkerCount   = "WEBMANGO_WORKER_COUNT"
+	envWorkerGen     = "WEBMANGO_WORKER_GEN"
+	envMasterControl = "WEBMANGO_MASTER_CONTROL"
+	envControlToken  = "WEBMANGO_CONTROL_TOKEN"
+	envAcceptLoops   = "WEBMANGO_ACCEPT_LOOPS"
+	envDaemon        = "WEBMANGO_DAEMON"
+	headerToken      = "X-WEBMANGO-Token"
 )
 
-// controlFile 是写入 runtime/wmcms.ctl.json 的控制信息，供 CLI 与 master 通信。
+// controlFile 是写入 runtime/webmango.ctl.json 的控制信息，供 CLI 与 master 通信。
 type controlFile struct {
 	PID       int    `json:"pid"`
 	Control   string `json:"control"`

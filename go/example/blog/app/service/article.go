@@ -30,10 +30,10 @@ func NewArticleService() *ArticleService {
 	s := &ArticleService{nextID: 1, articles: map[int]*Article{}}
 	for i := 1; i <= 25; i++ {
 		s.Create(Article{
-			Title:   fmt.Sprintf("wmcms 示例文章 #%02d", i),
+			Title:   fmt.Sprintf("webmango 示例文章 #%02d", i),
 			Summary: fmt.Sprintf("这是第 %d 篇示例文章，用于演示路由、JSON 响应与常驻内存数据。", i),
-			Content: fmt.Sprintf("正文内容 %d：wmcms 是一个 webman 风格的 Go 常驻内存多进程框架。", i),
-			Author:  "wmcms",
+			Content: fmt.Sprintf("正文内容 %d：webmango 是一个 webman 风格的 Go 常驻内存多进程框架。", i),
+			Author:  "webmango",
 		})
 	}
 	return s

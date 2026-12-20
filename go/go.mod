@@ -1,4 +1,4 @@
-module wmcms
+module webmango
 
 go 1.27
 

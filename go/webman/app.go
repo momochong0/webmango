@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"wmcms/event"
+	"webmango/event"
 )
 
 // RouteFunc 注册应用路由。
@@ -20,7 +20,7 @@ type RouteFunc func(r *Router)
 // SetupFunc 在 worker 启动时执行：绑定容器服务、注册中间件别名等。
 type SetupFunc func(rt *Runtime) error
 
-// Options 描述一个 wmcms 应用（对应 webman 的 start.php + 应用引导代码）。
+// Options 描述一个 webmango 应用（对应 webman 的 start.php + 应用引导代码）。
 type Options struct {
 	Name     string
 	Version  string

@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"wmcms/example/blog/app/middleware"
-	"wmcms/webman"
+	"webmango/example/blog/app/middleware"
+	"webmango/webman"
 )
 
 // AuthController 演示 Session（文件驱动、HMAC 签名 Cookie）与鉴权中间件。
@@ -52,14 +52,14 @@ func (a *AuthController) Logout(c *webman.Context) error {
 	return c.JSON(200, webman.M{"code": 0, "message": "已退出登录"})
 }
 
-// SessionSet GET /session/set?key=name&value=wmcms
+// SessionSet GET /session/set?key=name&value=webmango
 func (a *AuthController) SessionSet(c *webman.Context) error {
 	s := c.Session()
 	if s == nil {
 		return webman.InternalError("Session 未初始化")
 	}
 	key := c.Query("key", "name")
-	val := c.Query("value", "wmcms")
+	val := c.Query("value", "webmango")
 	s.Set(key, val)
 	return c.JSON(200, webman.M{"code": 0, "data": webman.M{"key": key, "value": val, "session_id": s.ID()}})
 }

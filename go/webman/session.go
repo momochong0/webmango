@@ -41,7 +41,7 @@ type sessionStore interface {
 // NewSessionManager 根据配置创建 Session 管理器；basePath 用于解析相对路径。
 func NewSessionManager(cfg SessionConfig, basePath string) *SessionManager {
 	if cfg.Cookie == "" {
-		cfg.Cookie = "wmcms_session"
+		cfg.Cookie = "webmango_session"
 	}
 	if cfg.Lifetime <= 0 {
 		cfg.Lifetime = 86400

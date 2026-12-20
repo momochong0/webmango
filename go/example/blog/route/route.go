@@ -2,9 +2,9 @@
 package route
 
 import (
-	"wmcms/example/blog/app/controller"
-	"wmcms/example/blog/app/middleware"
-	"wmcms/webman"
+	"webmango/example/blog/app/controller"
+	"webmango/example/blog/app/middleware"
+	"webmango/webman"
 )
 
 // Register 注册路由：分组、路径参数、正则约束、命名路由、路由级中间件。

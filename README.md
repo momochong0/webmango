@@ -1,14 +1,14 @@
-# wmcms：参照 webman 设计的 Go 常驻内存多进程框架（附 Rust 对照实现）
+# webmango：参照 webman 设计的 Go 常驻内存多进程框架（附 Rust 对照实现）
 
 > 目标：参照 [webman 文档](https://www.workerman.net/doc/webman/) 的核心理念，用 Go 或 Rust 实现一个「最小内核 + 常驻内存 + 多 worker 进程 + 进程管理 + 完整 Web 能力」的框架，并量化比较两种语言谁更合适。
 >
-> **结论：主框架选择 Go。** Go 版 `wmcms` 是一个可运行的完整框架（含 blog 示例应用）；Rust 版（axum + tokio）只实现同名核心 API 的最小对照，用于给出性能与成本参照。详细数据与论证见 [`docs/COMPARISON.md`](docs/COMPARISON.md)。
+> **结论：主框架选择 Go。** Go 版 `webmango` 是一个可运行的完整框架（含 blog 示例应用）；Rust 版（axum + tokio）只实现同名核心 API 的最小对照，用于给出性能与成本参照。详细数据与论证见 [`docs/COMPARISON.md`](docs/COMPARISON.md)。
 
 ---
 
 ## 1. 结论摘要
 
-| 维度 | Go（wmcms 主实现） | Rust（axum 最小对照） |
+| 维度 | Go（webmango 主实现） | Rust（axum 最小对照） |
 | --- | --- | --- |
 | 与 webman 理念贴合度 | **高**：goroutine + 多进程 supervisor + 常驻内存，模型几乎一一对应 | 中：async/tokio 生态是另一套心智模型，多进程 supervisor 需自行搭建 |
 | 已实现范围 | 路由/分组/中间件/控制器/DI/事件/Session/视图/静态文件/WebSocket/SSE/自定义进程/插件/CLI/热重载/主从进程管理 | 仅 5 个同名 API + CORS + 404 fallback + 优雅退出 |
@@ -33,14 +33,16 @@
 
 ## 2. 目录结构
 
+> 下文命令与目录以检出目录 `D:\work\webmango` 为例；若本地检出路径不同，请替换为实际路径。
+
 ```
-D:\work\wmcms
+D:\work\webmango
 ├─ README.md                  本文件
 ├─ docs/COMPARISON.md         Go vs Rust 详细对比与基准报告
 ├─ bench_results_clean.txt    基准原始输出（c=100, d=8s, warmup=2s）
 ├─ bench_medians_raw.txt      3 轮交替基准原始输出（c=64, d=3s, warmup=1s）
 ├─ build_metrics.txt          编译时间/源码行数/依赖/二进制大小实测
-├─ go/                        Go 版 wmcms（主实现）
+├─ go/                        Go 版 webmango（主实现）
 │  ├─ go.mod / go.sum         仅 2 个直接依赖：gopkg.in/yaml.v3、golang.org/x/sys
 │  ├─ webman/                 框架内核（package webman）
 │  │  ├─ app.go               应用装配、dispatch、异常恢复、插件注册
@@ -90,7 +92,7 @@ D:\work\wmcms
 ### 3.1 运行 blog 示例应用
 
 ```powershell
-cd D:\work\wmcms\go\example\blog
+cd D:\work\webmango\go\example\blog
 
 go build -o blog.exe .
 .\blog.exe start -d        # 后台启动：主进程 + HTTP worker + echo + heartbeat
@@ -112,7 +114,7 @@ go build -o blog.exe .
 
 其他命令：`restart`、`make:controller <Name>`、`make:middleware <Name>`、`version`、`help`。
 
-环境变量：`WMCMS_LISTEN`、`WMCMS_WORKERS`、`WMCMS_CONFIG_DIR`、`WMCMS_RUNTIME_DIR`。
+环境变量：`WEBMANGO_LISTEN`、`WEBMANGO_WORKERS`、`WEBMANGO_CONFIG_DIR`、`WEBMANGO_RUNTIME_DIR`。
 
 ### 3.2 示例接口
 
@@ -132,7 +134,7 @@ go build -o blog.exe .
 | POST | `/api/logout` | 退出登录（`auth`） |
 | GET | `/api/me` | 当前用户与会话（`auth`） |
 | POST | `/api/upload` | 上传文件到 `runtime/uploads/`（`auth`，字段名 `file`） |
-| GET | `/session/set?key=name&value=wmcms` | Session 写入示例 |
+| GET | `/session/set?key=name&value=webmango` | Session 写入示例 |
 | GET | `/session/get?key=name` | Session 读取示例 |
 | GET | `/api/plugin` | 插件 `demo` 注册的路由 |
 | GET | `/ws` | WebSocket 回显（`{"msg":"hi"}` → `{"echo":"hi","pid":...}`） |
@@ -183,10 +185,10 @@ curl.exe -b cookies.txt http://127.0.0.1:8787/api/me
 ### 3.4 运行 Rust 对照实现
 
 ```powershell
-cd D:\work\wmcms\rust
+cd D:\work\webmango\rust
 cargo build --release --offline
-$env:WMCMS_RUST_LISTEN = "127.0.0.1:8788"   # 可选，默认即 8788
-.\target\release\wmcms-rust.exe
+$env:WEBMANGO_RUST_LISTEN = "127.0.0.1:8788"   # 可选，默认即 8788
+.\target\release\webmango-rust.exe
 ```
 
 依赖镜像已配为 `mirrors.bfsu.edu.cn`（用户级 `~/.cargo/config.toml`）；依赖已缓存，使用 `--offline` 可避免网络阻塞（如网络可用也可去掉 `--offline`）。
@@ -194,7 +196,7 @@ $env:WMCMS_RUST_LISTEN = "127.0.0.1:8788"   # 可选，默认即 8788
 ### 3.5 压测工具
 
 ```powershell
-cd D:\work\wmcms\go
+cd D:\work\webmango\go
 go build -o tools\bench\bench.exe .\tools\bench
 
 # 用法：-url 目标 -c 并发连接数 -d 持续时长 -warmup 预热时长 [-method GET]
@@ -211,12 +213,12 @@ latency_ms avg=1.960 p50=1.001 p90=5.000 p95=6.836 p99=10.000 max=31.000
 
 ---
 
-## 4. 写一个最小 wmcms 应用
+## 4. 写一个最小 webmango 应用
 
 ```go
 package main
 
-import "wmcms/webman"
+import "webmango/webman"
 
 func main() {
 	webman.Main(webman.Options{
@@ -273,13 +275,13 @@ reuse_port: true
 
 ## 5. webman 特性对照
 
-| webman 能力 | wmcms（Go）实现 | 说明 / 与 webman 的差异 |
+| webman 能力 | webmango（Go）实现 | 说明 / 与 webman 的差异 |
 | --- | --- | --- |
 | 常驻内存、避免重复初始化 | worker 进程常驻，`Setup` 每 worker 执行一次，服务/路由/DI 单例驻留内存 | 与 webman 一致；状态天然按 worker 进程隔离 |
 | 多 worker 进程 | Linux/Unix：`count` 个 HTTP worker 进程 + `SO_REUSEPORT`；Windows：单 HTTP worker 进程内多 Accept 循环 | Windows 无 `SO_REUSEPORT`，`status` 中只有 `http 0`；`worker_count` 仍反映配置值 |
 | 主进程守护 / 崩溃自愈 | `master.go`：supervisor 拉起 worker、异常退出后按策略重启并计数（`异常自愈重启`） | 对应 webman 的 master + Worker 进程管理 |
 | `start/stop/restart/reload/status` | `cli.go`：`start [-d]`、`stop`、`restart`、`reload`、`status`、`route:list`、`make:controller`、`make:middleware` | `reload` 滚动重启 worker：SO_REUSEPORT 平台先起新再停旧（零停机），Windows 依次重启 |
-| 控制面 | 主进程监听 `127.0.0.1` 随机端口 + token；`runtime/wmcms.ctl.json`、`runtime/wmcms.pid` | 仅本机可访问；worker 心跳失联会自行退出 |
+| 控制面 | 主进程监听 `127.0.0.1` 随机端口 + token；`runtime/webmango.ctl.json`、`runtime/webmango.pid` | 仅本机可访问；worker 心跳失联会自行退出 |
 | 文件监控热重载 | `server.watch: true` 或 `start -w`：轮询快照对比，变更后触发 reload | 轮询而非 inotify/ReadDirectoryChangesW，跨平台但粒度约 `watch_interval_ms` |
 | 路由 | `Router`：GET/POST/PUT/DELETE/PATCH/OPTIONS/Any、`Group` 前缀与组中间件、`{name}`/`{id:\d+}` 正则约束、`.Name()` + `Router.URL()`、路由级中间件、`Fallback` | 编译时合并全局中间件为最外层链；不同于 webman 的 `config/route.php` 数组，路由在 Go 代码中声明 |
 | 控制器 | 普通 Go 方法 `func(c *webman.Context) error` | 支持 `make:controller` 生成骨架 |
@@ -308,7 +310,7 @@ reuse_port: true
 
 ```
 master（supervisor）
-├─ 控制面：127.0.0.1 随机端口 + token（runtime/wmcms.ctl.json、runtime/wmcms.pid）
+├─ 控制面：127.0.0.1 随机端口 + token（runtime/webmango.ctl.json、runtime/webmango.pid）
 ├─ HTTP worker（Windows 1 个进程多 Accept 循环；Unix count 个进程共享端口）
 ├─ 自定义进程，如 process:echo、process:heartbeat
 └─ 定时读取 worker 心跳；异常退出自动重启；reload 时滚动替换 worker
@@ -350,7 +352,7 @@ master（supervisor）
 ## 7. 测试与验证
 
 ```powershell
-cd D:\work\wmcms\go
+cd D:\work\webmango\go
 go test ./... -count=1      # 全部通过（含 app/config/container/view/session/router/websocket/event 等）
 go vet ./...                # 通过
 go build ./...              # 通过
@@ -362,7 +364,7 @@ gofmt -l .                  # 无输出
 Rust 对照：
 
 ```powershell
-cd D:\work\wmcms\rust
+cd D:\work\webmango\rust
 cargo build --release --offline   # 通过，无警告
 ```
 
@@ -403,18 +405,18 @@ cargo build --release --offline   # 通过，无警告
 
 ```powershell
 # 1) 构建并启动 Go 示例
-cd D:\work\wmcms\go\example\blog
+cd D:\work\webmango\go\example\blog
 go build -o blog.exe .
 .\blog.exe start -d
 .\blog.exe status
 
 # 2) 构建并启动 Rust 对照
-cd D:\work\wmcms\rust
+cd D:\work\webmango\rust
 cargo build --release --offline
-Start-Process .\target\release\wmcms-rust.exe
+Start-Process .\target\release\webmango-rust.exe
 
 # 3) 构建压测客户端
-cd D:\work\wmcms\go
+cd D:\work\webmango\go
 go build -o tools\bench\bench.exe .\tools\bench
 
 # 4) 对每个接口分别压测（交替运行以减少顺序偏差）
@@ -424,9 +426,9 @@ foreach ($path in @("/api/ping", "/api/hello/world", "/api/articles?page=1&size=
 }
 
 # 5) 清理
-cd D:\work\wmcms\go\example\blog
+cd D:\work\webmango\go\example\blog
 .\blog.exe stop
-Get-Process wmcms-rust -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process webmango-rust -ErrorAction SilentlyContinue | Stop-Process -Force
 ```
 
 > 基准时请确保没有其他压测/构建任务并行运行；`example/blog/config/log.yaml` 的 `skip_prefixes` 已跳过 `/static`、`/api/ping`、`/api/hello`、`/api/articles`，避免访问日志磁盘 IO 干扰。

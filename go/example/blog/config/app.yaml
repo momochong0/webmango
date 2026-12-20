@@ -1,5 +1,5 @@
 # 应用配置
-name: wmcms-blog
+name: webmango-blog
 debug: true
 runtime_path: runtime
 # 启用的应用插件（对应 webman 的 app.plugins / plugin 目录）

@@ -34,13 +34,13 @@ func resolveBase(p string) string {
 }
 
 func runCLI(opts Options, args []string) int {
-	// master 拉起的内部子进程模式（环境变量 WMCMS_ROLE 由 master 注入）
+	// master 拉起的内部子进程模式（环境变量 WEBMANGO_ROLE 由 master 注入）
 	if os.Getenv(envRole) != "" || (len(args) > 0 && args[0] == "__worker") {
 		return runWorker(opts)
 	}
 	opts.BasePath = resolveBase(opts.BasePath)
 	if opts.Name == "" {
-		opts.Name = "wmcms-app"
+		opts.Name = "webmango-app"
 	}
 	if opts.Version == "" {
 		opts.Version = FrameworkVersion
@@ -73,7 +73,7 @@ func runCLI(opts Options, args []string) int {
 	case "make:middleware":
 		return cmdMakeMiddleware(opts, rest)
 	case "version", "--version", "-V":
-		fmt.Printf("%s v%s (wmcms framework v%s, goto webman-style for Go)\n", opts.Name, opts.Version, FrameworkVersion)
+		fmt.Printf("%s v%s (webmango framework v%s, goto webman-style for Go)\n", opts.Name, opts.Version, FrameworkVersion)
 		return 0
 	case "help", "--help", "-h":
 		printHelp(opts)
@@ -86,7 +86,7 @@ func runCLI(opts Options, args []string) int {
 }
 
 func printHelp(opts Options) {
-	fmt.Printf(`%s v%s - wmcms (webman 风格的 Go 常驻内存框架)
+	fmt.Printf(`%s v%s - webmango (webman 风格的 Go 常驻内存框架)
 
 用法:
   %s <command> [options]
@@ -107,17 +107,17 @@ func printHelp(opts Options) {
   help                   显示帮助
 
 环境变量:
-  WMCMS_LISTEN           覆盖 server.listen
-  WMCMS_WORKERS          覆盖 server.count
-  WMCMS_CONFIG_DIR       覆盖配置目录
-  WMCMS_RUNTIME_DIR      覆盖 runtime 目录
+  WEBMANGO_LISTEN           覆盖 server.listen
+  WEBMANGO_WORKERS          覆盖 server.count
+  WEBMANGO_CONFIG_DIR       覆盖配置目录
+  WEBMANGO_RUNTIME_DIR      覆盖 runtime 目录
 `, opts.Name, opts.Version, filepath.Base(os.Args[0]))
 }
 
 // cliServerConfig 读取配置并计算运行时路径（供 CLI 命令定位控制文件）。
 func cliServerConfig(opts Options) (serverConfig, *Config, error) {
 	cfgDir := filepath.Join(opts.BasePath, "config")
-	if v := os.Getenv("WMCMS_CONFIG_DIR"); v != "" {
+	if v := os.Getenv("WEBMANGO_CONFIG_DIR"); v != "" {
 		cfgDir = absPath(opts.BasePath, v)
 	}
 	cfg, err := LoadConfig(cfgDir)
@@ -133,7 +133,7 @@ func runningControl(opts Options) (*controlFile, serverConfig) {
 	if err != nil {
 		sc = serverConfig{RuntimeDir: filepath.Join(opts.BasePath, "runtime"), GracefulTimeout: 10 * time.Second}
 	}
-	ctlPath := filepath.Join(sc.RuntimeDir, "wmcms.ctl.json")
+	ctlPath := filepath.Join(sc.RuntimeDir, "webmango.ctl.json")
 	cf, err := readControlFile(ctlPath)
 	if err != nil {
 		return nil, sc
@@ -160,10 +160,10 @@ func cmdStart(opts Options, args []string) int {
 		return 2
 	}
 	if *workers > 0 {
-		_ = os.Setenv("WMCMS_WORKERS", itoa(*workers))
+		_ = os.Setenv("WEBMANGO_WORKERS", itoa(*workers))
 	}
 	if *listen != "" {
-		_ = os.Setenv("WMCMS_LISTEN", *listen)
+		_ = os.Setenv("WEBMANGO_LISTEN", *listen)
 	}
 	var watchFlag *bool
 	if *watch {
@@ -311,10 +311,10 @@ func cmdRestart(opts Options, args []string) int {
 		return 2
 	}
 	if *workers > 0 {
-		_ = os.Setenv("WMCMS_WORKERS", itoa(*workers))
+		_ = os.Setenv("WEBMANGO_WORKERS", itoa(*workers))
 	}
 	if *listen != "" {
-		_ = os.Setenv("WMCMS_LISTEN", *listen)
+		_ = os.Setenv("WEBMANGO_LISTEN", *listen)
 	}
 	var watchFlag *bool
 	if *watch {
@@ -371,7 +371,7 @@ func cmdStatus(opts Options) int {
 		fmt.Fprintln(os.Stderr, "获取状态失败:", err)
 		return 1
 	}
-	fmt.Printf("%s v%s  (框架 wmcms v%s)\n", st.Name, st.Version, FrameworkVersion)
+	fmt.Printf("%s v%s  (框架 webmango v%s)\n", st.Name, st.Version, FrameworkVersion)
 	fmt.Printf("主进程 PID: %d    监听: %s    平台: %s\n", st.PID, st.Listen, st.Platform)
 	fmt.Printf("运行时长: %s    累计重载: %d    异常自愈重启: %d\n", formatDuration(time.Duration(st.Uptime)*time.Second), st.Reloads, st.Restarts)
 	fmt.Printf("SO_REUSEPORT 多进程: %v    文件监控自动重载: %v    worker 进程数: %d\n\n", st.ReusePort, st.Watch, len(st.Workers))
@@ -473,7 +473,7 @@ func cmdMakeController(opts Options, args []string) int {
 	_ = os.MkdirAll(dir, 0o755)
 	content := fmt.Sprintf(`package controller
 
-import "wmcms/webman"
+import "webmango/webman"
 
 // %s 由 make:controller 生成。
 type %s struct{}
@@ -508,7 +508,7 @@ func cmdMakeMiddleware(opts Options, args []string) int {
 	_ = os.MkdirAll(dir, 0o755)
 	content := fmt.Sprintf(`package middleware
 
-import "wmcms/webman"
+import "webmango/webman"
 
 // %s 由 make:middleware 生成：在 Setup 中通过 webman.RegisterMiddleware("%s", middleware.%s()) 注册别名。
 func %s() webman.Middleware {

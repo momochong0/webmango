@@ -1,4 +1,4 @@
-//! wmcms-rust：用于和 Go 版 wmcms 做量化对比的最小 Rust 对照实现。
+//! webmango-rust：用于和 Go 版 webmango 做量化对比的最小 Rust 对照实现。
 //!
 //! 对照范围（与 Go 示例应用 `example/blog` 的同名接口保持一致）：
 //! - `GET  /api/ping`            JSON 健康检查
@@ -68,10 +68,10 @@ fn seed_state() -> AppState {
     for id in (1..=25).rev() {
         items.push(Article {
             id,
-            title: format!("wmcms 示例文章 #{id}"),
+            title: format!("webmango 示例文章 #{id}"),
             summary: format!("这是第 {id} 篇示例文章，用于演示路由、JSON 响应与常驻内存数据。"),
-            content: format!("正文内容 {id}：wmcms 是一个 webman 风格的常驻内存多进程框架。"),
-            author: "wmcms".to_string(),
+            content: format!("正文内容 {id}：webmango 是一个 webman 风格的常驻内存多进程框架。"),
+            author: "webmango".to_string(),
             created_at: 1_700_000_000 + id,
         });
     }
@@ -192,7 +192,7 @@ async fn cors_middleware(req: axum::extract::Request, next: Next) -> Response {
 
 #[tokio::main]
 async fn main() {
-    let listen = env::var("WMCMS_RUST_LISTEN").unwrap_or_else(|_| "127.0.0.1:8788".to_string());
+    let listen = env::var("WEBMANGO_RUST_LISTEN").unwrap_or_else(|_| "127.0.0.1:8788".to_string());
     let state = seed_state();
 
     let app = Router::new()
@@ -204,11 +204,11 @@ async fn main() {
         .layer(middleware::from_fn(cors_middleware))
         .with_state(state);
 
-    let addr: SocketAddr = listen.parse().expect("WMCMS_RUST_LISTEN 不是合法的监听地址");
+    let addr: SocketAddr = listen.parse().expect("WEBMANGO_RUST_LISTEN 不是合法的监听地址");
     let listener = tokio::net::TcpListener::bind(addr)
         .await
         .unwrap_or_else(|e| panic!("监听 {addr} 失败: {e}"));
-    println!("wmcms-rust 已监听 http://{addr} (pid={})", std::process::id());
+    println!("webmango-rust 已监听 http://{addr} (pid={})", std::process::id());
 
     axum::serve(listener, app)
         .with_graceful_shutdown(async {

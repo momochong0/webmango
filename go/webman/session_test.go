@@ -255,7 +255,7 @@ func TestSessionFileStore(t *testing.T) {
 func TestSessionConfigDefaultsAndSameSite(t *testing.T) {
 	m := NewSessionManager(SessionConfig{}, "")
 	cfg := m.Config()
-	if cfg.Cookie != "wmcms_session" || cfg.Lifetime != 86400 || cfg.CookiePath != "/" || cfg.SameSite != "lax" {
+	if cfg.Cookie != "webmango_session" || cfg.Lifetime != 86400 || cfg.CookiePath != "/" || cfg.SameSite != "lax" {
 		t.Fatalf("Session 配置默认值异常: %+v", cfg)
 	}
 	if _, ok := m.store.(*fileSessionStore); !ok {

@@ -822,12 +822,12 @@ func TestAppContainerEventsAndSetup(t *testing.T) {
 			})
 		}, nil)
 
-	rec := doRequest(app, "GET", "/api/greet/wmcms", nil, nil)
+	rec := doRequest(app, "GET", "/api/greet/webmango", nil, nil)
 	if rec.Code != http.StatusOK {
 		t.Fatalf("DI/事件路由异常: %d %s", rec.Code, rec.Body.String())
 	}
 	body := decodeBody(t, rec.Body.Bytes())
-	if body["msg"] != "hello wmcms" || body["typed"] != "typed" {
+	if body["msg"] != "hello webmango" || body["typed"] != "typed" {
 		t.Fatalf("容器解析结果异常: %v", body)
 	}
 	if rec.Header().Get("X-Alias") != "on" {
@@ -845,7 +845,7 @@ func TestAppContainerEventsAndSetup(t *testing.T) {
 	mu.Lock()
 	got := strings.Join(events, ",")
 	mu.Unlock()
-	if got != "wmcms,second:wmcms,again,second:again" {
+	if got != "webmango,second:webmango,again,second:again" {
 		t.Fatalf("事件触发顺序异常: %s", got)
 	}
 	if app.Events().Count("user.created") != 2 {

@@ -20,9 +20,9 @@ func TestDispatcherOnEmitOrder(t *testing.T) {
 		t.Fatalf("Count(missing)=%d，期望 0", n)
 	}
 
-	d.Emit("user.created", "wmcms")
+	d.Emit("user.created", "webmango")
 	d.Emit("missing", nil) // 无监听器不 panic
-	want := []string{"a:wmcms", "b:wmcms"}
+	want := []string{"a:webmango", "b:webmango"}
 	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Fatalf("触发结果=%v，期望 %v", got, want)
 	}

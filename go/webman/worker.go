@@ -76,7 +76,7 @@ func runWorker(opts Options) int {
 		return 1
 	}
 	cfgDir := filepath.Join(env.base, "config")
-	if v := os.Getenv("WMCMS_CONFIG_DIR"); v != "" {
+	if v := os.Getenv("WEBMANGO_CONFIG_DIR"); v != "" {
 		cfgDir = absPath(env.base, v)
 	}
 	cfg, err := LoadConfig(cfgDir)
