@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/momochong0/webmango/go/event"
+	"github.com/momochong0/webmango/go/hooks"
 )
 
 // RouteFunc 注册应用路由。
@@ -51,6 +52,9 @@ type App struct {
 	container   *Container
 	router      *Router
 	events      *event.Dispatcher
+	hooks       *hooks.Hooks
+	pluginState *PluginState
+	pluginInfos []*PluginInfo
 	view        *View
 	sessions    *SessionManager
 	exc         ErrorConfig
@@ -82,6 +86,7 @@ func NewApp(router *Router, cfg *Config, logger *Logger) *App {
 		container: container,
 		router:    router,
 		events:    event.New(),
+		hooks:     hooks.New(),
 		exc:       ErrorConfig{Title: "服务异常"},
 	}
 	a.pool.New = func() any {
@@ -104,6 +109,9 @@ func (a *App) Router() *Router { return a.router }
 
 // Events 返回事件分发器。
 func (a *App) Events() *event.Dispatcher { return a.events }
+
+// Hooks 返回 Action / Filter 钩子分发器（每 App 独立，插件与业务代码通过它解耦扩展）。
+func (a *App) Hooks() *hooks.Hooks { return a.hooks }
 
 // View 返回视图渲染器。
 func (a *App) View() *View { return a.view }
@@ -272,36 +280,3 @@ func (a *App) WaitTimeout(ctx context.Context) error {
 
 // Stop 辅助：给自定义进程的 ctx 取消信号。
 type stopChan chan struct{}
-
-// ---------- 插件注册表 ----------
-
-var (
-	pluginMu sync.RWMutex
-	plugins  []*Plugin
-)
-
-// Plugin 对应 webman 应用插件：可注册路由、中间件、服务与进程。
-type Plugin struct {
-	Name string
-	Init func(a *App) error
-}
-
-// RegisterPlugin 注册插件（通常在插件包 init() 中调用，由 main 匿名导入）。
-func RegisterPlugin(p *Plugin) {
-	if p == nil || p.Name == "" {
-		panic("webman: 插件名不能为空")
-	}
-	pluginMu.Lock()
-	plugins = append(plugins, p)
-	pluginMu.Unlock()
-}
-
-// RegisteredPlugins 返回已注册插件（按注册顺序）。
-func RegisteredPlugins() []*Plugin {
-	pluginMu.RLock()
-	defer pluginMu.RUnlock()
-	return append([]*Plugin(nil), plugins...)
-}
-
-// AddPluginRoutes 是插件注册路由的便捷方法。
-func (a *App) AddPluginRoutes(fn func(r *Router)) { fn(a.router) }

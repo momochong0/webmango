@@ -3,5 +3,18 @@ name: webmango-blog
 debug: true
 runtime_path: runtime
 # 启用的应用插件（对应 webman 的 app.plugins / plugin 目录）
+# 运行期可用 `blog.exe plugin:disable <name>` 覆盖单个插件的启用状态（写入 runtime/plugins.json）
 plugins:
   - demo
+  - seo
+  - cache
+  - forms
+  - security
+  - backup
+  - i18n
+  - stats
+  - search
+  - storage
+  - users
+  - ai
+  - admin

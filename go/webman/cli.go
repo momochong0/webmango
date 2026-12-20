@@ -72,6 +72,18 @@ func runCLI(opts Options, args []string) int {
 		return cmdMakeController(opts, rest)
 	case "make:middleware":
 		return cmdMakeMiddleware(opts, rest)
+	case "plugin:list", "plugins":
+		return cmdPluginList(opts)
+	case "plugin:enable":
+		return cmdPluginToggle(opts, rest, true)
+	case "plugin:disable":
+		return cmdPluginToggle(opts, rest, false)
+	case "plugin:install":
+		return cmdPluginInstall(opts, rest)
+	case "plugin:uninstall":
+		return cmdPluginUninstall(opts, rest)
+	case "make:plugin":
+		return cmdMakePlugin(opts, rest)
 	case "version", "--version", "-V":
 		fmt.Printf("%s v%s (webmango framework v%s, goto webman-style for Go)\n", opts.Name, opts.Version, FrameworkVersion)
 		return 0
@@ -103,6 +115,12 @@ func printHelp(opts Options) {
   route:list             列出全部已注册路由
   make:controller <Name> 生成控制器骨架 app/controller/<Name>.go
   make:middleware <Name> 生成中间件骨架 app/middleware/<Name>.go
+  make:plugin <name>     生成插件骨架 plugin/<name>/plugin.go
+  plugin:list            列出全部已注册插件及启用/安装状态
+  plugin:enable <name>   启用插件（写入 runtime/plugins.json，reload/restart 后生效）
+  plugin:disable <name>  禁用插件（写入 runtime/plugins.json，reload/restart 后生效）
+  plugin:install <name>  安装并启用插件（执行插件 Install 回调，记录版本与安装时间）
+  plugin:uninstall <name> 卸载插件（执行插件 Uninstall 回调并移除状态记录）
   version                显示版本
   help                   显示帮助
 
@@ -527,6 +545,329 @@ func %s() webman.Middleware {
 		return 1
 	}
 	fmt.Println("已创建中间件:", path)
+	return 0
+}
+
+// ---------- 插件管理 CLI ----------
+
+// cliRuntimeDir 按与 buildApp 相同的规则解析运行时目录。
+func cliRuntimeDir(opts Options) (string, *Config, error) {
+	_, cfg, err := cliServerConfig(opts)
+	if err != nil {
+		return "", nil, err
+	}
+	base := resolveBase(opts.BasePath)
+	return absPath(base, cfg.String("app.runtime_path", "runtime")), cfg, nil
+}
+
+func cmdPluginList(opts Options) int {
+	sc, cfg, err := cliServerConfig(opts)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "读取配置失败:", err)
+		return 1
+	}
+	_ = sc
+	SetConfig(cfg)
+	app, _, err := buildApp(opts, cfg, resolveBase(opts.BasePath))
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "加载应用失败:", err)
+		return 1
+	}
+	infos := app.Plugins()
+	w := tabwriter.NewWriter(os.Stdout, 0, 4, 2, ' ', 0)
+	fmt.Fprintln(w, "NAME\tVERSION\tPRIORITY\tENABLED\tINSTALLED\tTAGS\tTITLE")
+	enabled := 0
+	for _, info := range infos {
+		pri := info.Priority
+		if pri == 0 {
+			pri = 10
+		}
+		on, inst := "no", "no"
+		if info.Enabled {
+			on = "yes"
+			enabled++
+		}
+		if info.Installed {
+			inst = "yes"
+		}
+		ver := info.Version
+		if ver == "" {
+			ver = "-"
+		}
+		tags := "-"
+		if len(info.Tags) > 0 {
+			tags = strings.Join(info.Tags, ",")
+		}
+		title := info.Title
+		if title == "" {
+			title = "-"
+		}
+		fmt.Fprintf(w, "%s\t%s\t%d\t%s\t%s\t%s\t%s\n", info.Name, ver, pri, on, inst, tags, title)
+	}
+	_ = w.Flush()
+	fmt.Printf("\n共 %d 个插件，已启用 %d 个；可用 plugin:disable/enable/install/uninstall <name> 管理，修改后需 reload 或 restart 生效\n", len(infos), enabled)
+	return 0
+}
+
+func cmdPluginToggle(opts Options, args []string, enable bool) int {
+	verb, cmd := "启用", "plugin:enable"
+	if !enable {
+		verb, cmd = "禁用", "plugin:disable"
+	}
+	if len(args) == 0 {
+		fmt.Fprintf(os.Stderr, "用法: %s <name>\n", cmd)
+		return 2
+	}
+	name := args[0]
+	if _, ok := LookupPlugin(name); !ok {
+		fmt.Fprintf(os.Stderr, "未注册的插件: %s\n", name)
+		return 1
+	}
+	rtDir, _, err := cliRuntimeDir(opts)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "读取配置失败:", err)
+		return 1
+	}
+	st, err := LoadPluginState(rtDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	rec := touchPluginRecord(st, name)
+	rec.Enabled = enable
+	if err := SavePluginState(rtDir, st); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Printf("插件 %s 已%s（reload 或 restart 后生效）\n", name, verb)
+	return 0
+}
+
+func cmdPluginInstall(opts Options, args []string) int {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "用法: plugin:install <name>")
+		return 2
+	}
+	name := args[0]
+	p, ok := LookupPlugin(name)
+	if !ok {
+		fmt.Fprintf(os.Stderr, "未注册的插件: %s\n", name)
+		return 1
+	}
+	rtDir, cfg, err := cliRuntimeDir(opts)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "读取配置失败:", err)
+		return 1
+	}
+	st, err := LoadPluginState(rtDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	var prev *PluginRecord
+	if old := st.Plugins[name]; old != nil {
+		cp := *old
+		prev = &cp
+	}
+	rollback := func() {
+		if prev == nil {
+			delete(st.Plugins, name)
+		} else {
+			cp := *prev
+			st.Plugins[name] = &cp
+		}
+		_ = SavePluginState(rtDir, st)
+	}
+	// 先在启用状态下构建应用，使插件 Init 生效后再执行 Install
+	rec := touchPluginRecord(st, name)
+	rec.Enabled = true
+	if err := SavePluginState(rtDir, st); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	SetConfig(cfg)
+	app, _, err := buildApp(opts, cfg, resolveBase(opts.BasePath))
+	if err != nil {
+		rollback()
+		fmt.Fprintln(os.Stderr, "加载插件失败:", err)
+		return 1
+	}
+	if p.Install != nil {
+		if err := p.Install(app); err != nil {
+			rollback()
+			fmt.Fprintln(os.Stderr, "安装失败:", err)
+			return 1
+		}
+	}
+	saved, err := LoadPluginState(rtDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	rec = touchPluginRecord(saved, name)
+	rec.Enabled = true
+	rec.Installed = true
+	rec.Version = p.Version
+	rec.InstalledAt = pluginInstalledStamp()
+	if err := SavePluginState(rtDir, saved); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Printf("插件 %s v%s 安装完成并已启用（reload 或 restart 后生效）\n", name, p.Version)
+	return 0
+}
+
+func cmdPluginUninstall(opts Options, args []string) int {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "用法: plugin:uninstall <name>")
+		return 2
+	}
+	name := args[0]
+	p, ok := LookupPlugin(name)
+	if !ok {
+		fmt.Fprintf(os.Stderr, "未注册的插件: %s\n", name)
+		return 1
+	}
+	rtDir, cfg, err := cliRuntimeDir(opts)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "读取配置失败:", err)
+		return 1
+	}
+	st, err := LoadPluginState(rtDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	rec := st.Plugins[name]
+	if rec == nil || !rec.Installed {
+		fmt.Fprintf(os.Stderr, "插件 %s 尚未安装\n", name)
+		return 1
+	}
+	if p.Uninstall != nil {
+		prev := *rec
+		restore := func() {
+			cp := prev
+			st.Plugins[name] = &cp
+			_ = SavePluginState(rtDir, st)
+		}
+		rec.Enabled = true
+		if err := SavePluginState(rtDir, st); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			return 1
+		}
+		SetConfig(cfg)
+		app, _, err := buildApp(opts, cfg, resolveBase(opts.BasePath))
+		if err != nil {
+			restore()
+			fmt.Fprintln(os.Stderr, "加载插件失败:", err)
+			return 1
+		}
+		if err := p.Uninstall(app); err != nil {
+			restore()
+			fmt.Fprintln(os.Stderr, "卸载失败:", err)
+			return 1
+		}
+	}
+	saved, err := LoadPluginState(rtDir)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	delete(saved.Plugins, name)
+	if err := SavePluginState(rtDir, saved); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return 1
+	}
+	fmt.Printf("插件 %s 已卸载（reload 或 restart 后生效）\n", name)
+	return 0
+}
+
+func validPluginName(s string) bool {
+	if s == "" {
+		return false
+	}
+	for _, r := range s {
+		if (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9') || r == '-' || r == '_' {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+func cmdMakePlugin(opts Options, args []string) int {
+	if len(args) == 0 {
+		fmt.Fprintln(os.Stderr, "用法: make:plugin <name>")
+		return 2
+	}
+	name := strings.ToLower(strings.TrimSpace(args[len(args)-1]))
+	if !validPluginName(name) {
+		fmt.Fprintln(os.Stderr, "插件名只能包含小写字母、数字、- 和 _")
+		return 2
+	}
+	dir := filepath.Join(opts.BasePath, "plugin", name)
+	path := filepath.Join(dir, "plugin.go")
+	if _, err := os.Stat(path); err == nil {
+		fmt.Fprintf(os.Stderr, "文件已存在: %s\n", path)
+		return 1
+	}
+	pkg := strings.ReplaceAll(name, "-", "")
+	if pkg[0] >= '0' && pkg[0] <= '9' {
+		pkg = "p" + pkg
+	}
+	title := camelName(name)
+	_ = os.MkdirAll(dir, 0o755)
+	content := fmt.Sprintf(`// Package %s 是 make:plugin 生成的插件骨架。
+// 在 main.go 中匿名导入本包（_ "模块路径/plugin/%s"），
+// 并在 config/app.yaml 的 app.plugins 中加入 "%s"（或 '*'）即可启用。
+package %s
+
+import (
+	"fmt"
+	"net/http"
+
+	"github.com/momochong0/webmango/go/webman"
+)
+
+func init() { webman.RegisterPlugin(New()) }
+
+// New 创建插件 %s。
+func New() *webman.Plugin {
+	return &webman.Plugin{
+		Name:        "%s",
+		Title:       "%s",
+		Version:     "0.1.0",
+		Description: "%s 插件（由 make:plugin 生成）",
+		Tags:        []string{"demo"},
+		Defaults: webman.M{
+			"greeting": "hello",
+		},
+		Init: func(a *webman.App) error {
+			// 示例过滤器：a.Hooks().ApplyFilters("demo.greeting", "hi")
+			a.Hooks().AddFilter("demo.greeting", func(v any, args ...any) any {
+				return fmt.Sprint(v) + " from %s"
+			})
+			a.Router().GET("/api/plugins/%s/ping", func(c *webman.Context) error {
+				return c.JSON(http.StatusOK, webman.M{
+					"code":    0,
+					"message": "ok",
+					"data": webman.M{
+						"plugin":   "%s",
+						"greeting": c.App().PluginString("%s", "greeting", "hello"),
+					},
+				})
+			})
+			return nil
+		},
+	}
+}
+`, pkg, name, name, pkg, title, name, title, title, name, name, name, name)
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		fmt.Fprintln(os.Stderr, "写入失败:", err)
+		return 1
+	}
+	fmt.Println("已创建插件:", path)
+	fmt.Printf("下一步：在 main.go 匿名导入本包，并在 config/app.yaml 的 plugins 中加入 %q\n", name)
 	return 0
 }
 

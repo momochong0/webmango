@@ -102,6 +102,30 @@ func (s *ArticleService) List(page, size int) ([]Article, int) {
 	return out[start:end], total
 }
 
+// ReplaceAll 用给定文章整体替换现有数据（用于备份恢复），返回导入后的文章数量。
+// 调用方负责触发后续动作（如 cache.purge / search.reindex）。
+func (s *ArticleService) ReplaceAll(articles []Article) int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.articles = make(map[int]*Article, len(articles))
+	s.nextID = 1
+	now := time.Now()
+	for _, a := range articles {
+		cp := a
+		if cp.ID <= 0 {
+			cp.ID = s.nextID
+		}
+		if cp.CreatedAt.IsZero() {
+			cp.CreatedAt = now
+		}
+		s.articles[cp.ID] = &cp
+		if cp.ID >= s.nextID {
+			s.nextID = cp.ID + 1
+		}
+	}
+	return len(s.articles)
+}
+
 // ============ 依赖注入容器示例 ============
 // main.go 的 Setup 中通过 webman.Set(svc) 以类型名注册单例，
 // 控制器构造函数里用 webman.Resolve[*service.ArticleService]() 解析（见 controller.NewSiteController）。

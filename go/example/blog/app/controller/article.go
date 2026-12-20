@@ -83,8 +83,9 @@ func (a *ArticleController) Store(c *webman.Context) error {
 		Author:    req.Author,
 		CreatedAt: time.Now(),
 	})
-	// 触发事件（Application Events）
+	// 触发事件（Application Events）与缓存清理动作（插件扩展点：cache 插件监听）
 	c.App().Events().Emit("article.created", created)
+	c.App().Hooks().DoAction("cache.purge", "article.created")
 	return c.JSON(201, webman.M{"code": 0, "message": "created", "data": created})
 }
 
@@ -97,6 +98,8 @@ func (a *ArticleController) Delete(c *webman.Context) error {
 	if !a.svc.Delete(id) {
 		return webman.NotFound("文章不存在")
 	}
+	c.App().Events().Emit("article.deleted", id)
+	c.App().Hooks().DoAction("cache.purge", "article.deleted")
 	return c.NoContent()
 }
 

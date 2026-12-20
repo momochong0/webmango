@@ -214,21 +214,9 @@ func buildApp(opts Options, cfg *Config, basePath string) (*App, *Runtime, error
 		}
 	}
 
-	// 插件
-	enabled := cfg.Strings("app.plugins")
-	hasFilter := cfg.Has("app.plugins")
-	for _, p := range RegisteredPlugins() {
-		if hasFilter && !containsString(enabled, p.Name) && !containsString(enabled, "*") {
-			logger.Debugf("插件 %s 未在启用列表中，跳过", p.Name)
-			continue
-		}
-		if p.Init == nil {
-			continue
-		}
-		if err := p.Init(app); err != nil {
-			return nil, nil, fmt.Errorf("插件 %s 初始化失败: %w", p.Name, err)
-		}
-		logger.Debugf("插件已加载: %s", p.Name)
+	// 插件：运行期状态 > app.plugins 白名单 > 全部启用；按 Priority 升序执行 Init
+	if err := app.loadPlugins(cfg, logger); err != nil {
+		return nil, nil, err
 	}
 
 	// 路由

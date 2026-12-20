@@ -1,0 +1,115 @@
+# 插件设置（config/plugins.yaml）：<插件名>.<设置项>，优先级高于插件 Defaults、低于 runtime/plugins.json 的运行期覆盖。
+seo:
+  site_name: webmango 博客
+  site_url: ""            # 留空时按请求 Host / X-Forwarded-Proto 自动推导
+  description: webmango 是一个 webman 风格的 Go 常驻内存多进程框架示例站点。
+  keywords: [webmango, webman, golang, cms, plugin]
+  robots: index,follow
+  disallow:
+    - /api/
+    - /ws
+
+cache:
+  ttl_seconds: 30
+  max_entries: 512
+  prefixes:
+    - /
+    - /api/articles
+  bypass_cookies: [webmango_session]
+  admin_token: demo-cache-token
+
+forms:
+  admin_token: demo-forms-token
+  rate_limit_per_minute: 5
+  max_field_length: 2000
+  max_submissions_per_form: 100
+  honeypot_field: _hp
+  forms:
+    contact:
+      title: 联系我们
+      fields: [name, email, message]
+      required: [name, email, message]
+    feedback:
+      title: 意见反馈
+      fields: [email, subject, content]
+      required: [email, content]
+
+security:
+  rate_limits:
+    /api/login:
+      requests: 5
+      window_seconds: 60
+    /api/forms:
+      requests: 20
+      window_seconds: 60
+
+backup:
+  admin_token: demo-backup-token
+  dir: backups
+  keep: 10
+  max_bytes: 8388608
+
+i18n:
+  default_locale: zh-CN
+  supported_locales: [zh-CN, en]
+  cookie: locale
+  lang_dir: lang
+  messages:
+    zh-CN:
+      greeting: 你好
+      farewell: 再见
+    en:
+      greeting: Hello
+      farewell: Goodbye
+
+stats:
+  admin_token: demo-stats-token
+  ignore_prefixes:
+    - /api/stats
+    - /api/admin
+    - /static
+  max_paths: 500
+  max_unique_ips: 5000
+
+search:
+  admin_token: demo-search-token
+  max_results: 50
+  reindex_events: [article.created, article.deleted]
+
+storage:
+  driver: local
+  admin_token: demo-storage-token
+  max_bytes: 5242880
+  allowed_extensions: [.txt, .json, .md, .csv, .png, .jpg, .jpeg, .gif, .webp, .pdf]
+  local:
+    dir: storage
+    public_base_url: /storage
+
+users:
+  allow_register: true
+  min_password_length: 8
+  token_ttl_hours: 24
+  default_role: user
+  # 仅本地演示用的预置账号；生产请通过环境变量/数据库初始化替换
+  seed_users:
+    - name: Admin
+      email: admin@example.com
+      password: demo-admin-pass
+      roles: [admin]
+  roles:
+    admin: ["*"]
+    editor: [articles.read, articles.write, users.view]
+    user: []
+
+ai:
+  admin_token: demo-ai-token
+  base_url: https://api.openai.com/v1
+  api_key: ""             # 留空即禁用 AI 接口；可改为 ${OPENAI_API_KEY:}
+  model: gpt-4o-mini
+  timeout_seconds: 30
+  max_tokens: 512
+
+admin:
+  admin_token: demo-admin-token
+  title: webmango 插件控制台
+
