@@ -1,4 +1,4 @@
-module webmango
+module github.com/momochong0/webmango/go
 
 go 1.27
 

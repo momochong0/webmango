@@ -218,7 +218,7 @@ latency_ms avg=1.960 p50=1.001 p90=5.000 p95=6.836 p99=10.000 max=31.000
 ```go
 package main
 
-import "webmango/webman"
+import "github.com/momochong0/webmango/go/webman"
 
 func main() {
 	webman.Main(webman.Options{

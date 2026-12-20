@@ -4,7 +4,7 @@ import (
 	"strings"
 	"time"
 
-	"webmango/webman"
+	"github.com/momochong0/webmango/go/webman"
 )
 
 // DemoToken 是示例用的静态访问令牌（真实项目应查询数据库或 JWT）。

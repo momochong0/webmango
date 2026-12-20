@@ -8,8 +8,8 @@ import (
 	"runtime"
 	"time"
 
-	"webmango/example/blog/app/service"
-	"webmango/webman"
+	"github.com/momochong0/webmango/go/example/blog/app/service"
+	"github.com/momochong0/webmango/go/webman"
 )
 
 // SiteController 演示：视图渲染、JSON、路由参数、WebSocket、异常恢复。

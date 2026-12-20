@@ -473,7 +473,7 @@ func cmdMakeController(opts Options, args []string) int {
 	_ = os.MkdirAll(dir, 0o755)
 	content := fmt.Sprintf(`package controller
 
-import "webmango/webman"
+import "github.com/momochong0/webmango/go/webman"
 
 // %s 由 make:controller 生成。
 type %s struct{}
@@ -508,7 +508,7 @@ func cmdMakeMiddleware(opts Options, args []string) int {
 	_ = os.MkdirAll(dir, 0o755)
 	content := fmt.Sprintf(`package middleware
 
-import "webmango/webman"
+import "github.com/momochong0/webmango/go/webman"
 
 // %s 由 make:middleware 生成：在 Setup 中通过 webman.RegisterMiddleware("%s", middleware.%s()) 注册别名。
 func %s() webman.Middleware {

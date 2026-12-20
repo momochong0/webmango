@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"webmango/webman"
+	"github.com/momochong0/webmango/go/webman"
 )
 
 func init() {

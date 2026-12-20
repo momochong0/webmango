@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"webmango/event"
+	"github.com/momochong0/webmango/go/event"
 )
 
 // serverConfig 对应 config/server.yaml。

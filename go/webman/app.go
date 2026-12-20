@@ -11,7 +11,7 @@ import (
 	"strings"
 	"sync"
 
-	"webmango/event"
+	"github.com/momochong0/webmango/go/event"
 )
 
 // RouteFunc 注册应用路由。

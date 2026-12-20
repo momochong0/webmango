@@ -12,14 +12,14 @@
 package main
 
 import (
-	"webmango/example/blog/app/middleware"
-	"webmango/example/blog/app/service"
-	"webmango/example/blog/route"
-	"webmango/webman"
+	"github.com/momochong0/webmango/go/example/blog/app/middleware"
+	"github.com/momochong0/webmango/go/example/blog/app/service"
+	"github.com/momochong0/webmango/go/example/blog/route"
+	"github.com/momochong0/webmango/go/webman"
 
 	// 匿名导入：通过 init() 注册插件与自定义进程处理器（对应 webman 的 config/plugin 与 config/process）。
-	_ "webmango/example/blog/app/process"
-	_ "webmango/example/blog/plugin/demo"
+	_ "github.com/momochong0/webmango/go/example/blog/app/process"
+	_ "github.com/momochong0/webmango/go/example/blog/plugin/demo"
 )
 
 func setup(rt *webman.Runtime) error {

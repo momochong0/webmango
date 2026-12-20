@@ -4,8 +4,8 @@ import (
 	"strings"
 	"time"
 
-	"webmango/example/blog/app/middleware"
-	"webmango/webman"
+	"github.com/momochong0/webmango/go/example/blog/app/middleware"
+	"github.com/momochong0/webmango/go/webman"
 )
 
 // AuthController 演示 Session（文件驱动、HMAC 签名 Cookie）与鉴权中间件。
